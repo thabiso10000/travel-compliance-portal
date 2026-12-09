@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compensation Fund | Travel Management SaaS</title>
+    <!-- Load Tailwind CSS for beautiful modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #f3f4f6; font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="p-8 text-gray-800">
+
+    <!-- Top Navigation Bar -->
+    <header class="max-w-7xl mx-auto mb-8 flex justify-between items-center bg-white p-4 rounded-xl shadow-sm border border-gray-200">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-xl">CF</div>
+            <h1 class="text-2xl font-bold text-gray-900">Travel Compliance Portal</h1>
+        </div>
+        <div class="text-sm font-medium text-gray-500 bg-gray-100 py-2 px-4 rounded-lg">
+            Tender: TCF 03:2026/27
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- COLUMN 1: BOOKING FORM -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <h2 class="text-xl font-bold text-gray-800 mb-6 border-b pb-2">New Booking Request</h2>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Employee</label>
+                    <select id="employee_id" class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                        <option value="john_08">John (Level 8 Admin)</option>
+                        <option value="sarah_14">Sarah (Level 14 Director)</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Flight Class</label>
+                        <select id="flight_class" class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                            <option value="Economy">Economy</option>
+                            <option value="Business">Business</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Duration (Hours)</label>
+                        <input type="number" id="flight_duration_hours" value="2" class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Flight Cost (R)</label>
+                    <input type="number" id="flight_cost" value="4500" class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Hotel Stars</label>
+                        <input type="number" id="hotel_star" value="3" class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Hotel Cost (R)</label>
+                        <input type="number" id="hotel_cost" value="1500" class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+
+                <button onclick="checkPolicy()" class="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-md">
+                    Submit Booking
+                </button>
+
+                <div id="result" class="hidden mt-4 p-4 rounded-lg font-medium text-sm"></div>
+            </div>
+        </div>
+
+        <!-- COLUMN 2: AGENCY DASHBOARD -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <h2 class="text-xl font-bold text-gray-800 mb-6 border-b pb-2">Agency Dashboard</h2>
+            
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="bg-green-50 p-4 rounded-lg border border-green-200 text-center">
+                    <p class="text-sm text-green-700 font-semibold mb-1">Agency Profit</p>
+                    <h3 id="total-profit" class="text-3xl font-bold text-green-600">R 0.00</h3>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-lg border border-blue-200 text-center">
+                    <p class="text-sm text-blue-700 font-semibold mb-1">Gov Travel Costs</p>
+                    <h3 id="total-travel-cost" class="text-3xl font-bold text-blue-600">R 0.00</h3>
+                </div>
+            </div>
+
+            <h3 class="text-md font-bold text-gray-700 mb-3">Approved Bookings</h3>
+            <ul class="space-y-2 max-h-[400px] overflow-y-auto pr-2" id="history-list">
+                <li class="text-gray-500 text-sm italic">No approved bookings yet...</li>
+            </ul>
+            
+            <button onclick="downloadInvoice()" class="w-full mt-6 bg-gray-800 hover:bg-gray-900 text-white font-bold py-2 px-4 rounded-lg transition-colors">
+                📄 Download Invoice (TXT)
+            </button>
+        </div>
+
+        <!-- COLUMN 3: MANAGER DASHBOARD -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <h2 class="text-xl font-bold text-gray-800 mb-2 border-b pb-2">Manager Dashboard</h2>
+            <p class="text-sm text-gray-500 mb-6">Review and override policy violations.</p>
+            
+            <div id="pending-list" class="space-y-3">
+                <p class="text-gray-500 text-sm italic text-center py-4">No pending requests.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        async function checkPolicy() {
+            const data = {
+                employee_id: document.getElementById("employee_id").value,
+                flight_class: document.getElementById("flight_class").value,
+                flight_duration_hours: parseInt(document.getElementById("flight_duration_hours").value),
+                flight_cost: parseFloat(document.getElementById("flight_cost").value),
+                hotel_star: parseInt(document.getElementById("hotel_star").value),
+                hotel_cost: parseFloat(document.getElementById("hotel_cost").value)
+            };
+
+            const response = await fetch("http://127.0.0.1:8000/check-booking", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+            const resultDiv = document.getElementById("result");
+            resultDiv.classList.remove("hidden", "bg-green-100", "text-green-800", "bg-yellow-100", "text-yellow-800");
+
+            if (result.status === "SUCCESS") {
+                resultDiv.classList.add("bg-green-100", "text-green-800", "border", "border-green-300");
+                resultDiv.innerHTML = `✅ ${result.message}<br><small>Fee Earned: R${result.fee_charged}</small>`;
+            } else {
+                resultDiv.classList.add("bg-yellow-100", "text-yellow-800", "border", "border-yellow-300");
+                resultDiv.innerHTML = `⚠️ ${result.reason}<br><small>${result.message}</small>`;
+            }
+            updateDashboard();
+        }
+
+        async function updateDashboard() {
+            const response = await fetch("http://127.0.0.1:8000/invoice-report?t=" + new Date().getTime());
+            const data = await response.json();
+
+            document.getElementById("total-profit").innerText = `R ${data.total_profit.toFixed(2)}`;
+            document.getElementById("total-travel-cost").innerText = `R ${data.total_travel_cost.toFixed(2)}`;
+
+            const list = document.getElementById("history-list");
+            list.innerHTML = data.history.length === 0 ? "<li class='text-gray-500 text-sm italic'>No approved bookings yet...</li>" : "";
+            
+            // Show newest first
+            data.history.reverse().forEach(item => {
+                const li = document.createElement("li");
+                li.className = "bg-gray-50 border border-gray-200 p-3 rounded-lg text-sm flex justify-between items-center";
+                li.innerHTML = `
+                    <div>
+                        <span class="font-bold text-gray-800">${item.employee_name}</span><br>
+                        <span class="text-gray-500">${item.flight_class} Flight | ${item.hotel_star}-Star Hotel</span>
+                    </div>
+                    <span class="font-bold text-green-600">+ R${item.fee}</span>
+                `;
+                list.appendChild(li);
+            });
+
+            const pendingDiv = document.getElementById("pending-list");
+            pendingDiv.innerHTML = data.pending.length === 0 ? "<p class='text-gray-500 text-sm italic text-center py-4'>No pending requests.</p>" : "";
+            
+            data.pending.forEach(item => {
+                const div = document.createElement("div");
+                div.className = "bg-yellow-50 border border-yellow-200 p-4 rounded-lg flex justify-between items-center";
+                div.innerHTML = `
+                    <div>
+                        <span class="font-bold text-gray-800 block">${item.employee_name}</span>
+                        <span class="text-sm text-gray-600">${item.flight_class} Exception</span>
+                    </div>
+                    <button onclick="approveBooking(${item.id})" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold py-2 px-4 rounded transition-colors shadow">Approve</button>
+                `;
+                pendingDiv.appendChild(div);
+            });
+        }
+
+        async function approveBooking(id) {
+            await fetch(`http://127.0.0.1:8000/approve-booking/${id}`, { method: 'POST' });
+            updateDashboard();
+        }
+
+        function downloadInvoice() {
+            // A simple text-based invoice generator
+            let invoiceText = "COMPENSATION FUND - TRAVEL INVOICE\n";
+            invoiceText += "Tender: TCF 03:2026/27\n";
+            invoiceText += "Date: " + new Date().toLocaleDateString() + "\n";
+            invoiceText += "----------------------------------------\n";
+            invoiceText += "AGENCY FEES EARNED (Your Profit):\n";
+            
+            const profitText = document.getElementById("total-profit").innerText;
+            invoiceText += `Total Management Fees: ${profitText}\n\n`;
+            invoiceText += "Note: Travel costs are billed directly to the government Lodge Card.\n";
+            
+            // Create a download link
+            const blob = new Blob([invoiceText], { type: "text/plain" });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "Compensation_Fund_Invoice.txt";
+            a.click();
+        }
+
+        window.onload = updateDashboard;
+    </script>
+</body>
+</html>
